@@ -132,6 +132,8 @@ var PRIZES = [
 var CENTER_LABEL  = 'GIRAR';   // texto/logo do centro
 var MAX_SPINS     = 3;         // tentativas permitidas
 var REQUIRE_EMAIL = true;      // exigir e-mail antes de revelar o código?
+var SPIN_RESULTS  = [4, null, 5]; // resultado de cada tentativa: índice (0-based) em PRIZES; null = sorteio por peso
+                               // 1ª = 50% · 2ª = aleatória · 3ª = 50% + DZG (reveja se mudar a ordem de PRIZES)
 var FORCE_INDEX   = null;      // índice (0-based) p/ forçar resultado; null = por peso
 var STORAGE_KEY   = 'tri-roleta-spins';
 
@@ -160,9 +162,11 @@ function saveSpinsUsed(){
   try{ localStorage.setItem(STORAGE_KEY, String(MAX_SPINS - spinsLeft)); }catch(e){}
 }
 
-/* ── sorteio por peso (ou forçado) ── */
+/* ── resultado: forçado, fixo por tentativa ou sorteio por peso ── */
 function pickIndex(){
   if(FORCE_INDEX != null) return FORCE_INDEX;
+  var fixed = SPIN_RESULTS[MAX_SPINS - spinsLeft];  // tentativa atual (0 = primeira)
+  if(fixed != null) return fixed;
   var total = PRIZES.reduce(function(s,p){ return s + p.weight; }, 0);
   var r = Math.random() * total;
   for(var i=0;i<PRIZES.length;i++){ r -= PRIZES[i].weight; if(r <= 0) return i; }
