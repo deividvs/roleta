@@ -13,10 +13,24 @@
   @keyframes vd-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
   @keyframes vd-float{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-10px) rotate(var(--r,0deg))}}
   @keyframes vd-twinkle{0%,100%{opacity:1}50%{opacity:.4}}
+
+  /* ── fundo da campanha: o logo fica no topo e o conteúdo começa logo abaixo ──
+     --crop: quanto cortar do topo da arte · --logo: onde o logo termina na arte */
+  .page{--art:url('img/bg-desktop.jpg');--h:56.28vw;--crop:5vw;--logo:47vw;
+    background:#04190D;padding:calc(var(--logo) - var(--crop) + 20px) clamp(16px,5vw,24px) clamp(40px,9vw,64px)}
+  .page-bg{position:absolute;top:0;left:0;right:0;height:calc(var(--h) - var(--crop));pointer-events:none;
+    background:linear-gradient(180deg,transparent 68%,rgba(4,25,13,.8) 86%,#04190D 100%),var(--art) center bottom/100% auto no-repeat}
+  @media (max-width:640px){
+    .page{--art:url('img/bg-mobile.jpg');--h:177.68vw;--crop:30vw;--logo:114vw}
+    .page-bg{background:linear-gradient(180deg,transparent 56%,rgba(4,25,13,.8) 66%,#04190D 100%),var(--art) center bottom/100% auto no-repeat}
+  }
 </style>
 </head>
 <body>
-<div style="min-height:100vh;width:100%;font-family:'Source Sans 3',system-ui,sans-serif;background:radial-gradient(85% 55% at 50% -6%, rgba(224,74,86,.40), transparent 60%), radial-gradient(130% 100% at 50% 8%, #3C1531 0%, #271036 44%, #150A22 100%);color:rgba(255,255,255,.94);display:flex;flex-direction:column;align-items:center;padding:clamp(24px,6vw,48px) clamp(16px,5vw,24px) clamp(40px,9vw,64px);position:relative;overflow:hidden">
+<div class="page" style="min-height:100vh;width:100%;font-family:'Source Sans 3',system-ui,sans-serif;color:rgba(255,255,255,.94);display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden">
+
+  <!-- arte da campanha (desktop/mobile definidos no CSS) -->
+  <div class="page-bg"></div>
 
   <!-- dot grid -->
   <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);background-size:30px 30px;pointer-events:none"></div>
@@ -24,7 +38,7 @@
   <!-- ícones decorativos flutuantes -->
   <div style="position:absolute;top:clamp(70px,15vw,120px);left:3%;font-size:clamp(34px,9vw,58px);filter:drop-shadow(0 10px 16px rgba(0,0,0,.55));--r:-14deg;animation:vd-float 5s ease-in-out infinite;pointer-events:none;z-index:1">🎁</div>
   <div style="position:absolute;top:clamp(96px,18vw,150px);right:5%;font-size:clamp(26px,6.5vw,44px);filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));--r:12deg;animation:vd-float 6s ease-in-out infinite .6s;pointer-events:none;z-index:1">⭐</div>
-  <div style="position:absolute;top:clamp(220px,46vw,340px);right:1%;font-size:clamp(30px,7.5vw,50px);filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));--r:-10deg;animation:vd-float 5.5s ease-in-out infinite .3s;pointer-events:none;z-index:1">🎟️</div>
+  <div style="position:absolute;top:calc(var(--logo) - var(--crop) + 110px);right:1%;font-size:clamp(30px,7.5vw,50px);filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));--r:-10deg;animation:vd-float 5.5s ease-in-out infinite .3s;pointer-events:none;z-index:1">🎟️</div>
   <div style="position:absolute;top:46%;left:0.5%;font-size:clamp(30px,7.5vw,50px);filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));--r:8deg;animation:vd-float 6.2s ease-in-out infinite .9s;pointer-events:none;z-index:1">🏅</div>
   <div style="position:absolute;bottom:clamp(48px,12vw,90px);right:6%;font-size:clamp(32px,8vw,52px);filter:drop-shadow(0 10px 16px rgba(0,0,0,.55));--r:-8deg;animation:vd-float 5.8s ease-in-out infinite .4s;pointer-events:none;z-index:1">🎬</div>
 
