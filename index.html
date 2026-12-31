@@ -101,6 +101,7 @@
         <input id="emailInput" type="email" placeholder="seu@email.com.br" style="width:100%;padding:13px 15px;font-size:15px;font-family:inherit;border:1px solid #D6D3D1;border-radius:10px;background:#fff;color:#292524;outline:none;margin-bottom:6px"/>
         <div id="emailError" style="min-height:18px;font-size:12px;color:#B91C1C;margin-bottom:12px"></div>
         <button id="revealBtn" style="width:100%;padding:15px;font-family:'Source Sans 3',sans-serif;font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(135deg,#F0506E,#9333EA);border:none;border-radius:10px;cursor:pointer;box-shadow:0 6px 16px rgba(147,51,234,.35)">Liberar meu código</button>
+        <p style="font-size:11px;line-height:1.45;color:#78716C;margin-top:10px;text-align:center">Ao continuar, você concorda em receber comunicações sobre esta oferta por e-mail.</p>
       </div>
 
       <!-- código revelado -->
@@ -146,6 +147,11 @@ var COUPON_PARAM   = 'offDiscount'; // nome do parâmetro do cupom (Hotmart usa 
 var PREFILL_EMAIL  = true;          // envia o e-mail digitado para pré-preencher o checkout
 var EMAIL_PARAM    = 'email';       // nome do parâmetro de e-mail (Hotmart usa email)
 var REDIRECT_DELAY = 5000;          // ms que o código fica visível antes de redirecionar (0 = imediato)
+
+/* ── Captura de leads (n8n) ──────────────────────────────────
+   Envia e-mail, prêmio, cupom, giro e UTMs para a tabela leads_roleta_virada.
+   Vazio ('') = não envia. */
+var LEAD_WEBHOOK_URL = 'https://holykangaroo-n8n.cloudfy.live/webhook/roleta-virada-lead';
 
 var SLICE = 360 / PRIZES.length;
 var rotation = 0, spinning = false, spinsLeft = readSpinsLeft(), timer = null, redirectTimer = null;
@@ -283,18 +289,33 @@ function buildCheckoutUrl(email, code){
   return url;
 }
 
+/* Envia o lead sem esperar resposta: falha no envio não trava o código nem o checkout. */
+function sendLead(email, code){
+  if(!LEAD_WEBHOOK_URL) return;
+  try{
+    var q = new URLSearchParams(window.location.search), data = new URLSearchParams();
+    data.set('email', email);
+    data.set('premio', document.getElementById('wonLabel').textContent);
+    data.set('cupom', code);
+    data.set('giro', String(MAX_SPINS - spinsLeft));
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ data.set(k, q.get(k) || ''); });
+    data.set('pagina', window.location.host + window.location.pathname);
+    fetch(LEAD_WEBHOOK_URL, { method:'POST', body:data, mode:'no-cors', keepalive:true }).catch(function(){});
+  }catch(e){}
+}
+
 function revealCode(){
   var email = document.getElementById('emailInput').value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
     document.getElementById('emailError').textContent = 'Digite um e-mail válido.'; return;
   }
-  // aqui você pode enviar o e-mail para sua lista (API/CRM) antes de revelar
   document.getElementById('emailStep').style.display = 'none';
   var code = document.getElementById('modal')._code;
   document.getElementById('wonCode').textContent = code;
   document.getElementById('codeStep').style.display = 'block';
 
   if(!code) return; // prêmio sem cupom: não redireciona
+  sendLead(email, code);
 
   var url = buildCheckoutUrl(email, code);
   var note = document.getElementById('redirectNote');
